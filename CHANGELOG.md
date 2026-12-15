@@ -7,6 +7,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
  * Increase required PHP version to 8.1.
  * Increase required imagine/imagine version to 1.5.
  * Implement `Imagine\Driver\InfoProvider` interface.
+ * Compatibility with PHP 8.7. [#49]
 
 ## [1.0.4] (2024-10-02)
 
@@ -104,6 +105,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 [0.1.1]: https://github.com/contao/imagine-svg/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/contao/imagine-svg/commits/0.1.0
 
+[#49]: https://github.com/contao/imagine-svg/issues/49
 [#42]: https://github.com/contao/imagine-svg/issues/42
 [#39]: https://github.com/contao/imagine-svg/issues/39
 [#33]: https://github.com/contao/imagine-svg/issues/33
