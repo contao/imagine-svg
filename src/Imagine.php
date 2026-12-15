@@ -121,6 +121,7 @@ class Imagine extends AbstractImagine implements InfoProvider
 
         $document = new \DOMDocument();
         $document->loadXML($data, LIBXML_NONET);
+        $error = libxml_get_last_error();
 
         libxml_use_internal_errors($internalErrors);
 
@@ -128,7 +129,7 @@ class Imagine extends AbstractImagine implements InfoProvider
             libxml_disable_entity_loader($disableEntities);
         }
 
-        if ($error = libxml_get_last_error()) {
+        if ($error) {
             libxml_clear_errors();
 
             if (\in_array($error->level, [LIBXML_ERR_ERROR, LIBXML_ERR_FATAL], true)) {
