@@ -17,6 +17,7 @@ use Imagine\Driver\InfoProvider;
 use Imagine\Exception\InvalidArgumentException;
 use Imagine\Exception\NotSupportedException;
 use Imagine\Exception\RuntimeException;
+use Imagine\File\LoaderInterface;
 use Imagine\Image\AbstractImagine;
 use Imagine\Image\BoxInterface;
 use Imagine\Image\FontInterface;
@@ -61,12 +62,9 @@ class Imagine extends AbstractImagine implements InfoProvider
 
     public function open($path): Image
     {
-        $path = $this->checkPath($path);
-        $data = @file_get_contents($path);
-
-        if (false === $data) {
-            throw new RuntimeException(\sprintf('Failed to open file "%s"', $path));
-        }
+        $loader = $path instanceof LoaderInterface ? $path : $this->getClassFactory()->createFileLoader($path);
+        $path = $loader->getPath();
+        $data = $loader->getData();
 
         return $this->doLoad($data, new MetadataBag(['filepath' => $path]));
     }

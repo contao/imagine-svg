@@ -18,8 +18,11 @@ use Contao\ImagineSvg\Imagine;
 use Contao\ImagineSvg\SvgBox;
 use Imagine\Driver\Info;
 use Imagine\Exception\InvalidArgumentException;
+use Imagine\Exception\NotFoundException;
 use Imagine\Exception\NotSupportedException;
 use Imagine\Exception\RuntimeException;
+use Imagine\Factory\ClassFactoryInterface;
+use Imagine\File\LoaderInterface;
 use Imagine\Image\Box;
 use Imagine\Image\ImageInterface;
 use Imagine\Image\Palette\CMYK;
@@ -152,6 +155,85 @@ class ImagineTest extends TestCase
         unlink($path);
         unlink($path.'.svg');
         unlink($path.'.svgz');
+    }
+
+    public function testOpenWithLoader(): void
+    {
+        $xml = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>';
+        $loader = $this->createMock(LoaderInterface::class);
+        $loader
+            ->expects($this->once())
+            ->method('getPath')
+            ->willReturn($this->rootDir.'.svg')
+        ;
+
+        $loader
+            ->expects($this->once())
+            ->method('getData')
+            ->willReturn($xml)
+        ;
+
+        $loader
+            ->expects($this->never())
+            ->method('__toString')
+        ;
+
+        $image = $this->imagine->open($loader);
+
+        $this->assertSame(100, $image->getSize()->getWidth());
+        $this->assertSame(100, $image->getSize()->getHeight());
+
+        try {
+            $image->save();
+            $this->assertSame($image->get('svg'), file_get_contents($this->rootDir.'.svg'));
+        } finally {
+            if (file_exists($this->rootDir.'.svg')) {
+                unlink($this->rootDir.'.svg');
+            }
+        }
+    }
+
+    public function testOpenWithClassFactory(): void
+    {
+        $loader = $this->createMock(LoaderInterface::class);
+        $loader
+            ->expects($this->once())
+            ->method('getPath')
+            ->willReturn('custom.svg')
+        ;
+
+        $loader
+            ->expects($this->once())
+            ->method('getData')
+            ->willReturn('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="20"/>')
+        ;
+        $factory = $this->createMock(ClassFactoryInterface::class);
+        $factory
+            ->expects($this->once())
+            ->method('createFileLoader')
+            ->with('custom.svg')
+            ->willReturn($loader)
+        ;
+        $this->imagine->setClassFactory($factory);
+
+        $image = $this->imagine->open('custom.svg');
+
+        $this->assertSame(10, $image->getSize()->getWidth());
+        $this->assertSame(20, $image->getSize()->getHeight());
+    }
+
+    public function testOpenMissingFile(): void
+    {
+        $this->expectException(NotFoundException::class);
+
+        $this->imagine->open($this->rootDir.'/missing.svg');
+    }
+
+    public function testOpenEmptyPath(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->imagine->open('');
     }
 
     public function testLoad(): void
