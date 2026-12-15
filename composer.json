@@ -42,7 +42,7 @@
             "@cs-fixer",
             "@phpstan"
         ],
-        "cs-fixer": "@php vendor-bin/ecs/vendor/bin/ecs check --config=vendor-bin/ecs/config/default.php --fix --ansi",
+        "cs-fixer": "@php vendor-bin/ecs/vendor/bin/ecs check --fix --ansi",
         "phpstan": "@php vendor-bin/phpstan/vendor/bin/phpstan analyze --ansi",
         "unit-tests": "@php vendor/bin/phpunit --colors=always"
     },

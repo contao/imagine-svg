@@ -3,7 +3,8 @@
 /.github export-ignore
 /.gitignore export-ignore
 /codecov.yml export-ignore
+/ecs.php export-ignore
 /phpstan.neon.dist export-ignore
 /phpunit.xml.dist export-ignore
 /tests export-ignore
-/tools export-ignore
+/vendor-bin export-ignore
